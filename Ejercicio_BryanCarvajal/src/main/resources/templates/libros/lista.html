@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{base}">
+<head>
+    <title>Catálogo de Libros - Biblioteca Municipal</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="section">
+            <div class="container">
+                <!-- Header de la página -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h1 class="page-title" th:text="${tituloPagina}">Catálogo de Libros</h1>
+                    <a th:href="@{/libros/nuevo}" class="btn btn-agregar">
+                        <i class="fas fa-plus me-2"></i>Agregar Libro
+                    </a>
+                </div>
+
+                <!-- Estadísticas -->
+                <div class="row mb-5">
+                    <div class="col-md-3 col-6">
+                        <div class="card card-stat text-center">
+                            <div class="card-body">
+                                <div class="stat-number text-primary" th:text="${#lists.size(libros)}">0</div>
+                                <div class="stat-label">Libros en Catálogo</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="card card-stat text-center">
+                            <div class="card-body">
+                                <div class="stat-number text-success" th:text="${librosDisponibles}">0</div>
+                                <div class="stat-label">Libros Disponibles</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="card card-stat text-center">
+                            <div class="card-body">
+                                <div class="stat-number text-warning" th:text="${totalCategorias}">0</div>
+                                <div class="stat-label">Categorías</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="card card-stat text-center">
+                            <div class="card-body">
+                                <div class="stat-number text-info" th:text="${usuariosActivos}">0</div>
+                                <div class="stat-label">Usuarios Activos</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filtros y Búsqueda -->
+                <div class="filtros-container mb-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <div class="d-flex gap-2">
+                                <a th:href="@{/libros}" class="btn btn-outline-secondary">Todos</a>
+                                <a th:href="@{/libros/disponibles}" class="btn btn-outline-success">Disponibles</a>
+                                <a th:href="@{/libros/prestados}" class="btn btn-outline-danger">Prestados</a>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <form th:action="@{/libros/buscar}" method="get" class="d-flex search-bar">
+                                <input class="form-control me-2" type="search" 
+                                       name="query" placeholder="Buscar por título o autor..." 
+                                       aria-label="Buscar" th:value="${query}">
+                                <button class="btn btn-outline-primary" type="submit">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resultados de búsqueda -->
+                <div th:if="${query}" class="alert alert-info">
+                    <i class="fas fa-search me-2"></i>
+                    Resultados de búsqueda para: "<strong th:text="${query}"></strong>"
+                    - <span th:text="${#lists.size(libros)}"></span> libro(s) encontrado(s)
+                    <a th:href="@{/libros}" class="btn btn-sm btn-outline-info ms-2">Ver todos</a>
+                </div>
+
+                <!-- Grid de libros -->
+                <div th:if="${not #lists.isEmpty(libros)}" class="row">
+                    <div th:each="libro : ${libros}" class="col-md-6 col-lg-4 mb-4">
+                        <div class="card card-book h-100">
+                            <div class="card-body">
+                                <h3 class="libro-lista-titulo" th:text="${libro.titulo}">Título del Libro</h3>
+                                <p class="libro-lista-autor" th:text="${libro.autor}">Autor del Libro</p>
+                                
+                                <p class="libro-lista-descripcion" 
+                                   th:text="${libro.descripcion != null} ? 
+                                           #{strings.abbreviate(libro.descripcion, 120)} : 
+                                           'Sin descripción disponible'">
+                                    Descripción del libro...
+                                </p>
+                                
+                                <div class="libro-lista-info mb-3">
+                                    <span class="badge badge-categoria me-2" th:text="${libro.categoria?.nombre ?: 'Sin categoría'}">
+                                        Categoría
+                                    </span>
+                                    <span th:if="${libro.disponible}" class="badge badge-disponible">Disponible</span>
+                                    <span th:unless="${libro.disponible}" class="badge badge-prestado">Prestado</span>
+                                </div>
+
+                                <div class="libro-detalles mb-3">
+                                    <small class="text-muted d-block">
+                                        <i class="fas fa-barcode me-1"></i>
+                                        <strong>ISBN:</strong> 
+                                        <span th:text="${libro.isbn ?: 'No disponible'}"></span>
+                                    </small>
+                                    <small class="text-muted d-block" th:if="${libro.fechaPublicacion}">
+                                        <i class="fas fa-calendar me-1"></i>
+                                        <strong>Publicado:</strong> 
+                                        <span th:text="${#temporals.format(libro.fechaPublicacion, 'dd/MM/yyyy')}"></span>
+                                    </small>
+                                    <small class="text-muted d-block" th:if="${libro.precio}">
+                                        <i class="fas fa-tag me-1"></i>
+                                        <strong>Precio:</strong> 
+                                        <span th:text="${#numbers.formatCurrency(libro.precio)}"></span>
+                                    </small>
+                                </div>
+                                
+                                <div class="d-flex gap-2">
+                                    <a th:href="@{/libros/editar/{id}(id=${libro.id})}" 
+                                       class="btn btn-primary btn-sm flex-fill">
+                                        <i class="fas fa-edit me-1"></i> Editar
+                                    </a>
+                                    <a th:href="@{/libros/eliminar/{id}(id=${libro.id})}" 
+                                       class="btn btn-outline-danger btn-sm"
+                                       onclick="return confirm('¿Estás seguro de que quieres eliminar este libro?')">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mensaje cuando no hay libros -->
+                <div th:if="${#lists.isEmpty(libros)}" class="text-center py-5">
+                    <div class="empty-state">
+                        <i class="fas fa-book-open fa-4x text-muted mb-3"></i>
+                        <h3 th:if="${query}" class="text-muted">No se encontraron libros</h3>
+                        <h3 th:unless="${query}" class="text-muted">No hay libros en el catálogo</h3>
+                        <p class="text-muted mb-4" th:if="${query}">Intenta con otros términos de búsqueda</p>
+                        <p class="text-muted mb-4" th:unless="${query}">
+                            Comienza agregando el primer libro al catálogo
+                        </p>
+                        <a th:href="@{/libros/nuevo}" class="btn btn-agregar">
+                            <i class="fas fa-plus me-2"></i>Agregar Primer Libro
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Paginación (opcional) -->
+                <div th:if="${totalPaginas > 1}" class="d-flex justify-content-center mt-4">
+                    <nav aria-label="Paginación de libros">
+                        <ul class="pagination">
+                            <li class="page-item" th:classappend="${paginaActual == 1} ? 'disabled'">
+                                <a class="page-link" th:href="@{/libros(page=1)}">Primera</a>
+                            </li>
+                            <li class="page-item" th:classappend="${paginaActual == 1} ? 'disabled'">
+                                <a class="page-link" th:href="@{/libros(page=${paginaActual-1})}">Anterior</a>
+                            </li>
+                            
+                            <li th:each="i : ${#numbers.sequence(1, totalPaginas)}" 
+                                class="page-item" th:classappend="${i == paginaActual} ? 'active'">
+                                <a class="page-link" th:href="@{/libros(page=${i})}" th:text="${i}"></a>
+                            </li>
+                            
+                            <li class="page-item" th:classappend="${paginaActual == totalPaginas} ? 'disabled'">
+                                <a class="page-link" th:href="@{/libros(page=${paginaActual+1})}">Siguiente</a>
+                            </li>
+                            <li class="page-item" th:classappend="${paginaActual == totalPaginas} ? 'disabled'">
+                                <a class="page-link" th:href="@{/libros(page=${totalPaginas})}">Última</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+
+                <!-- Contador de libros -->
+                <div class="mt-4 text-center">
+                    <p class="text-muted">
+                        <i class="fas fa-book me-1"></i>
+                        Mostrando <strong th:text="${#lists.size(libros)}"></strong> 
+                        libro(s) en total
+                        <span th:if="${query}">para la búsqueda</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Confirmación para eliminar
+        function confirmarEliminacion(event) {
+            if (!confirm('¿Estás seguro de que quieres eliminar este libro?')) {
+                event.preventDefault();
+            }
+        }
+
+        // Agregar evento a todos los botones de eliminar
+        document.addEventListener('DOMContentLoaded', function() {
+            const botonesEliminar = document.querySelectorAll('a[href*="eliminar"]');
+            botonesEliminar.forEach(boton => {
+                boton.addEventListener('click', confirmarEliminacion);
+            });
+        });
+
+        // Efectos hover para las tarjetas
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.card-book');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                });
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

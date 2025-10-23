@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{base}">
+<head>
+    <title>Error - Biblioteca Municipal</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="container text-center py-5">
+            <div class="error-container">
+                <i class="fas fa-exclamation-triangle fa-5x text-warning mb-4"></i>
+                <h1 class="error-title">Oops! Algo salió mal</h1>
+                <p class="error-message text-muted mb-4" th:text="${error}">Error desconocido</p>
+                <div class="error-actions">
+                    <a th:href="@{/}" class="btn btn-primary me-2">
+                        <i class="fas fa-home me-2"></i>Volver al Inicio
+                    </a>
+                    <a th:href="@{/libros}" class="btn btn-outline-secondary">
+                        <i class="fas fa-book me-2"></i>Ir al Catálogo
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

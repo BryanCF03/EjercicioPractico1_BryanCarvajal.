@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{base}">
+<head>
+    <title>Inicio - Biblioteca Municipal</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"><!-- comment -->
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+    <div layout:fragment="content">
+        <!-- Hero Section -->
+        <section class="hero-section text-center animate-fade-in-up">
+            <div class="container">
+                <h1 class="hero-title mb-4">Bienvenido a la Biblioteca Municipal</h1>
+                <p class="hero-subtitle mb-4">Descubre un mundo de conocimiento, imaginación y aventuras a través de nuestros libros</p>
+                <a th:href="@{/libros}" class="btn btn-hero btn-lg">
+                    <i class="fas fa-book-open me-2"></i>Explorar Catálogo
+                </a>
+            </div>
+        </section>
+
+        <!-- Último Libro Agregado -->
+        <section class="section libro-destacado animate-fade-in-up" th:if="${ultimoLibro}">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h2 class="section-title mb-4">Nuevo en Nuestra Biblioteca</h2>
+                        <h3 th:text="${ultimoLibro.titulo}" class="libro-titulo"></h3>
+                        <p class="libro-autor mb-3">por <span th:text="${ultimoLibro.autor}"></span></p>
+                        <p th:text="${ultimoLibro.descripcion}" class="libro-descripcion mb-4"></p>
+                        <div class="libro-badges d-flex gap-2 mb-3">
+                            <span class="badge badge-categoria" th:text="${ultimoLibro.categoria.nombre}"></span>
+                            <span class="badge badge-disponible" th:if="${ultimoLibro.disponible}">Disponible</span>
+                            <span class="badge badge-prestado" th:unless="${ultimoLibro.disponible}">Prestado</span>
+                        </div>
+                        <div class="libro-precio">
+                            <strong>Precio: </strong>
+                            <span th:text="${#numbers.formatCurrency(ultimoLibro.precio)}" class="precio-valor"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div class="libro-imagen-placeholder">
+                            <i class="fas fa-book libro-icono"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Video sobre lectura -->
+        <section class="section bg-light">
+            <div class="container">
+                <div class="row">
+                    <div class="col-12 text-center mb-5">
+                        <h2 class="section-title">El Poder de la Lectura</h2>
+                        <p class="section-subtitle">Descubre por qué leer transforma vidas</p>
+                    </div>
+                    <div class="col-md-8 mx-auto">
+                        <div class="video-container ratio ratio-16x9 shadow-lg rounded-lg">
+                            <iframe src="https://www.youtube.com/watch?v=jaTb1R1yQzQ" 
+                                    title="El poder de la lectura" 
+                                    frameborder="0" 
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                    allowfullscreen>
+                            </iframe>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Características -->
+        <section class="section">
+            <div class="container">
+                <div class="row text-center">
+                    <div class="col-md-4 mb-4 animate-slide-in-left">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <h4 class="feature-title">Comunidad</h4>
+                            <p class="feature-description">Un espacio para todos los amantes de la lectura en nuestra comunidad.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4 animate-slide-in-left" style="animation-delay: 0.2s;">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                            <h4 class="feature-title">Educación</h4>
+                            <p class="feature-description">Recursos educativos para todas las edades y niveles de conocimiento.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4 animate-slide-in-left" style="animation-delay: 0.4s;">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            <h4 class="feature-title">Eventos</h4>
+                            <p class="feature-description">Club de lectura, talleres y actividades culturales regulares.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Estadísticas -->
+                <div class="stats-grid mt-5">
+                    <div class="col-md-3 mb-4">
+                        <div class="card card-stat animate-fade-in-up">
+                            <div class="card-body text-center">
+                                <i class="fas fa-book icon-lg text-primary mb-3"></i>
+                                <h3 th:text="${#numbers.formatInteger(totalLibros, 0)}" class="stat-number text-primary">0</h3>
+                                <p class="stat-label">Libros en Catálogo</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <div class="card card-stat animate-fade-in-up" style="animation-delay: 0.1s;">
+                            <div class="card-body text-center">
+                                <i class="fas fa-check-circle icon-lg text-success mb-3"></i>
+                                <h3 th:text="${#numbers.formatInteger(librosDisponibles, 0)}" class="stat-number text-success">0</h3>
+                                <p class="stat-label">Libros Disponibles</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <div class="card card-stat animate-fade-in-up" style="animation-delay: 0.2s;">
+                            <div class="card-body text-center">
+                                <i class="fas fa-tags icon-lg text-info mb-3"></i>
+                                <h3 th:text="${#numbers.formatInteger(totalCategorias, 0)}" class="stat-number text-info">0</h3>
+                                <p class="stat-label">Categorías</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <div class="card card-stat animate-fade-in-up" style="animation-delay: 0.3s;">
+                            <div class="card-body text-center">
+                                <i class="fas fa-users icon-lg text-warning mb-3"></i>
+                                <h3 class="stat-number text-warning">500+</h3>
+                                <p class="stat-label">Usuarios Activos</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Llamada a la acción -->
+        <section class="section cta-section">
+            <div class="container text-center">
+                <h2 class="cta-title mb-4">¿Tienes alguna sugerencia?</h2>
+                <p class="cta-description mb-4">Tu opinión es importante para nosotros. Ayúdanos a mejorar nuestros servicios.</p>
+                <a th:href="@{/quejas}" class="btn btn-cta btn-lg">
+                    <i class="fas fa-comments me-2"></i>Enviar Sugerencia
+                </a>
+            </div>
+        </section>
+
+        <!-- Testimonios -->
+        <section class="section">
+            <div class="container">
+                <div class="row text-center mb-5">
+                    <div class="col-12">
+                        <h2 class="section-title">Lo que dicen nuestros usuarios</h2>
+                        <p class="section-subtitle">Experiencias reales de nuestra comunidad</p>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <div class="card testimonial-card h-100 animate-fade-in-up">
+                            <div class="card-body text-center">
+                                <div class="testimonial-icon mb-3">
+                                    <i class="fas fa-quote-left"></i>
+                                </div>
+                                <p class="testimonial-text">"La biblioteca tiene una colección increíble de libros. Siempre encuentro lo que busco y el personal es muy amable."</p>
+                                <div class="testimonial-author mt-auto">
+                                    <strong class="author-name">- Carlos Rodríguez</strong>
+                                    <p class="author-role">Usuario frecuente</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="card testimonial-card h-100 animate-fade-in-up" style="animation-delay: 0.2s;">
+                            <div class="card-body text-center">
+                                <div class="testimonial-icon mb-3">
+                                    <i class="fas fa-quote-left"></i>
+                                </div>
+                                <p class="testimonial-text">"Los clubes de lectura han sido una experiencia maravillosa. He conocido a personas increíbles y descubierto libros fascinantes."</p>
+                                <div class="testimonial-author mt-auto">
+                                    <strong class="author-name">- Ana Martínez</strong>
+                                    <p class="author-role">Miembro del club de lectura</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="card testimonial-card h-100 animate-fade-in-up" style="animation-delay: 0.4s;">
+                            <div class="card-body text-center">
+                                <div class="testimonial-icon mb-3">
+                                    <i class="fas fa-quote-left"></i>
+                                </div>
+                                <p class="testimonial-text">"Como estudiante, la biblioteca ha sido fundamental para mi educación. Los recursos disponibles son excelentes y actualizados."</p>
+                                <div class="testimonial-author mt-auto">
+                                    <strong class="author-name">- Javier López</strong>
+                                    <p class="author-role">Estudiante universitario</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</body>
+</html>
